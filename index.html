@@ -1,0 +1,608 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OVER LIMIT MARKT</title>
+<style>
+:root{--red:#ff303d;--purple:#a855f7;--orange:#ff8c00;--bg:#08080c;--card:#15151e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:white;font-family:Arial,sans-serif}
+header{background:#111;padding:22px 10px;text-align:center;border-bottom:1px solid #352536}
+.logo{font-size:27px;font-weight:900;letter-spacing:2px;text-shadow:0 0 12px var(--red)}
+.logo span{color:var(--red)}
+header p{font-size:11px;color:#aaa;margin:7px 0 0}
+nav{display:flex;gap:7px;padding:11px;background:#101016;overflow-x:auto;position:sticky;top:0;z-index:5}
+button{border:0;border-radius:8px;padding:11px 14px;background:#302535;color:white;font-weight:bold;cursor:pointer}
+button:active{opacity:.8}
+nav button{white-space:nowrap}
+.primary{background:var(--red)}
+.purple{background:var(--purple)}
+.orange{background:var(--orange);color:#111}
+.green{background:#159c65}
+main{max-width:850px;margin:auto;padding:15px}
+.page{display:none}
+.page.active{display:block}
+h2{font-size:21px}
+.card{background:var(--card);border:1px solid #352b3b;border-radius:13px;padding:15px;margin:13px 0}
+input,textarea,select{width:100%;padding:12px;margin:7px 0 13px;background:#0b0b11;border:1px solid #443747;border-radius:8px;color:white;font:inherit}
+textarea{min-height:85px;resize:vertical}
+label{font-size:13px;color:#ccc}
+.muted{color:#aaa;font-size:13px}
+.product img{width:100%;max-height:250px;object-fit:contain;background:#09090e;border-radius:8px}
+.price{color:#ff9b39;font-size:21px;font-weight:bold}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.actions button{flex:1}
+.comment{background:#22202b;padding:9px;border-radius:8px;margin:7px 0;font-size:14px;overflow-wrap:anywhere}
+.comment strong{color:#ff7887}
+.middleman{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.middleman a{color:#ff858d}
+.tag{color:#ffc05c;font-size:12px;font-weight:bold}
+.hidden{display:none!important}
+#soldModal{position:fixed;inset:0;background:#000d;display:flex;align-items:center;justify-content:center;padding:18px;z-index:30}
+.modal{width:100%;max-width:420px;background:#17151d;border:2px solid var(--orange);border-radius:14px;padding:20px}
+.modal h2{text-align:center;color:#54dc91}
+.modal p{font-size:14px;line-height:1.6;color:#ddd}
+#messages{height:280px;overflow-y:auto;background:#09090e;border-radius:9px;padding:10px;margin:10px 0}
+.message{background:#302535;border-radius:9px;padding:9px;margin:7px 0;max-width:85%;overflow-wrap:anywhere}
+.message.mine{margin-left:auto;background:#57243d}
+hr{border:0;border-top:1px solid #39303c;margin:15px 0}
+footer{text-align:center;color:#777;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">OVER <span>LIMIT</span> MARKT</div>
+ <p>BUY • SELL • TRADE • CONNECT</p>
+</header>
+
+<nav>
+ <button onclick="showPage('home')">Home</button>
+ <button onclick="showPage('market')">Marketplace</button>
+ <button onclick="showPage('sell')">Sell</button>
+ <button onclick="showPage('chats')">Chats</button>
+ <button onclick="showPage('middlemen')">Middlemen</button>
+ <button onclick="showPage('account')">Account</button>
+</nav>
+
+<main>
+
+<section id="home" class="page active">
+ <div class="card">
+  <h2>WELCOME TO OVER LIMIT</h2>
+  <p class="muted">Your gaming marketplace. Buy, sell, trade and connect with other members.</p>
+  <button class="primary" onclick="showPage('market')">Explore Marketplace</button>
+  <button class="purple" onclick="showPage('sell')">Create Listing</button>
+ </div>
+ <div class="card">
+  <h2>MARKETPLACE RULES</h2>
+  <p class="muted">• Always check the seller before trading.</p>
+  <p class="muted">• Use a trusted middleman when needed.</p>
+  <p class="muted">• Never share passwords or verification codes.</p>
+  <p class="muted">• Be respectful. Avoid scams and suspicious links.</p>
+ </div>
+</section>
+
+<section id="market" class="page">
+ <h2>MARKETPLACE</h2>
+ <p class="muted">Products listed by members will appear here.</p>
+ <div id="products"></div>
+</section>
+
+<section id="sell" class="page">
+ <h2>CREATE A LISTING</h2>
+ <div class="card">
+  <label>Product name</label>
+  <input id="productName" placeholder="Enter product name">
+  <label>Description</label>
+  <textarea id="productDescription" placeholder="Describe your product"></textarea>
+  <label>Price</label>
+  <input id="productPrice" type="number" min="0" placeholder="Enter price">
+  <label>Product image URL (optional)</label>
+  <input id="productImage" placeholder="Paste image link">
+  <label>Contact app</label>
+  <select id="productApp">
+   <option>Facebook</option>
+   <option>Instagram</option>
+   <option>Discord</option>
+   <option>TikTok</option>
+   <option>WhatsApp</option>
+   <option>Telegram</option>
+   <option>X</option>
+  </select>
+  <label>Contact username or profile link</label>
+  <input id="productContact" placeholder="Your contact details">
+  <button class="primary" onclick="createProduct()">Publish Product</button>
+ </div>
+</section>
+
+<section id="chats" class="page">
+ <h2>YOUR CHATS</h2>
+ <div class="card"><div id="chatList" class="muted">Log in to view your conversations.</div></div>
+ <div id="chatWindow" class="card hidden">
+  <div class="actions">
+   <h3 id="chatTitle" style="flex:1;margin:5px 0">Conversation</h3>
+   <button onclick="closeChat()">Close</button>
+  </div>
+  <div id="messages"></div>
+  <textarea id="messageInput" placeholder="Write a message..." style="min-height:55px"></textarea>
+  <button class="primary" onclick="sendMessage()">Send Message</button>
+ </div>
+</section>
+
+<section id="middlemen" class="page">
+ <h2>TRUSTED MIDDLEMEN</h2>
+ <p class="muted">Contact a middleman through their Facebook profile.</p>
+ <div class="card middleman">
+  <div><strong>Love Denvy</strong><br><span class="muted">Middle woman</span><br><span class="tag">👑 HIGHLY RECOMMENDED</span></div>
+  <a href="https://www.facebook.com/xoxodenvy" target="_blank" rel="noopener">Facebook</a>
+ </div>
+ <div class="card middleman">
+  <div><strong>Tricia Dayrit</strong><br><span class="muted">Middle woman</span></div>
+  <a href="https://www.facebook.com/real3cia" target="_blank" rel="noopener">Facebook</a>
+ </div>
+ <div class="card middleman">
+  <div><strong>Alliah Tecson</strong><br><span class="muted">Middle woman</span></div>
+  <a href="https://www.facebook.com/allitecson" target="_blank" rel="noopener">Facebook</a>
+ </div>
+ <div class="card middleman">
+  <div><strong>Joshua Sarmiento</strong><br><span class="muted">Middle man</span></div>
+  <a href="https://www.facebook.com/oshyvoker123" target="_blank" rel="noopener">Facebook</a>
+ </div>
+</section>
+
+<section id="account" class="page">
+ <h2>YOUR ACCOUNT</h2>
+ <div id="loggedOut">
+  <div class="card">
+   <h3>LOGIN</h3>
+   <input id="loginUser" placeholder="Username">
+   <input id="loginPass" type="password" placeholder="Password">
+   <button class="primary" onclick="login()">Login</button>
+  </div>
+  <div class="card">
+   <h3>CREATE ACCOUNT</h3>
+   <input id="registerUser" placeholder="Choose username">
+   <input id="registerPass" type="password" placeholder="Choose password">
+   <input id="registerConfirm" type="password" placeholder="Confirm password">
+   <button class="purple" onclick="register()">Create Account</button>
+  </div>
+ </div>
+ <div id="loggedIn" class="card hidden">
+  <h3 id="welcomeUser"></h3>
+  <p class="muted">You are logged in.</p>
+  <button class="primary" onclick="logout()">Logout</button>
+ </div>
+</section>
+
+</main>
+
+<div id="soldModal" class="hidden">
+ <div class="modal">
+  <h2>SOLD?</h2>
+  <p>Once confirmed, your product listing will be permanently deleted from the marketplace, including its comments. If you want to sell the same product again, you'll need to create a new listing.</p>
+  <div class="actions">
+   <button onclick="cancelSold()">Cancel</button>
+   <button class="green" onclick="confirmSold()">Confirm Sold</button>
+  </div>
+ </div>
+</div>
+
+<footer>OVER LIMIT MARKT • Trade responsibly</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function read(key,fallback){
+ try{
+  const value=localStorage.getItem(key);
+  return value?JSON.parse(value):fallback;
+ }catch(e){return fallback;}
+}
+
+function save(key,value){
+ try{
+  localStorage.setItem(key,JSON.stringify(value));
+  return true;
+ }catch(e){
+  alert("Unable to save. Browser storage may be full.");
+  return false;
+ }
+}
+
+let users=read("olm_users",[]);
+let products=read("olm_products",[]);
+let comments=read("olm_comments",{});
+let chats=read("olm_product_chats",read("olm_chats",{}));
+let currentUser=localStorage.getItem("olm_current_user")||"";
+let activeChat="";
+let pendingSoldId="";
+
+/* FIX: MATCH OLD NUMERIC IDS AND NEW STRING IDS */
+function findProduct(id){
+ return products.find(p=>String(p.id)===String(id));
+}
+
+/* FIX: NORMALIZE SELLER USERNAMES */
+function isProductSeller(product){
+ return !!product &&
+ String(currentUser).trim().toLowerCase()===
+ String(product.seller||"").trim().toLowerCase();
+}
+
+function esc(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function showPage(page){
+ document.querySelectorAll(".page").forEach(s=>s.classList.remove("active"));
+ $(page).classList.add("active");
+ if(page==="market")renderProducts();
+ if(page==="chats")renderChatList();
+ if(page==="account")updateAccount();
+}
+
+function updateAccount(){
+ $("loggedOut").classList.toggle("hidden",!!currentUser);
+ $("loggedIn").classList.toggle("hidden",!currentUser);
+ $("welcomeUser").textContent=currentUser?"Welcome, "+currentUser+"!":"";
+}
+
+function register(){
+ const username=$("registerUser").value.trim();
+ const password=$("registerPass").value;
+ const confirm=$("registerConfirm").value;
+
+ if(username.length<3)return alert("Username must have at least 3 characters.");
+ if(password.length<6)return alert("Password must have at least 6 characters.");
+ if(password!==confirm)return alert("Passwords do not match.");
+ if(users.some(u=>String(u.username).toLowerCase()===username.toLowerCase()))
+  return alert("Username already exists.");
+
+ users.push({username,password});
+ if(!save("olm_users",users))return;
+
+ currentUser=username;
+ localStorage.setItem("olm_current_user",currentUser);
+ $("registerUser").value="";
+ $("registerPass").value="";
+ $("registerConfirm").value="";
+ updateAccount();
+ renderProducts();
+ alert("Account created successfully!");
+}
+
+function login(){
+ const username=$("loginUser").value.trim();
+ const password=$("loginPass").value;
+
+ const user=users.find(u=>
+  String(u.username||"").toLowerCase()===username.toLowerCase() &&
+  (u.password===password||u.pass===password)
+ );
+
+ if(!user)return alert("Incorrect username or password.");
+
+ currentUser=user.username;
+ localStorage.setItem("olm_current_user",currentUser);
+ $("loginUser").value="";
+ $("loginPass").value="";
+ updateAccount();
+ renderProducts();
+ renderChatList();
+ alert("Login successful!");
+}
+
+function logout(){
+ currentUser="";
+ localStorage.removeItem("olm_current_user");
+ closeChat();
+ updateAccount();
+ renderProducts();
+ renderChatList();
+ alert("You have logged out.");
+}
+
+function createProduct(){
+ if(!currentUser){
+  alert("Please log in first.");
+  showPage("account");
+  return;
+ }
+
+ const name=$("productName").value.trim();
+ const description=$("productDescription").value.trim();
+ const price=$("productPrice").value;
+ const image=$("productImage").value.trim();
+ const app=$("productApp").value;
+ const contact=$("productContact").value.trim();
+
+ if(!name||!description||price===""||Number(price)<0||!contact)
+  return alert("Please complete all required fields.");
+
+ const product={
+  id:Date.now().toString()+Math.random().toString(36).slice(2,7),
+  name,description,price:Number(price),image,app,contact,
+  seller:currentUser,
+  date:new Date().toLocaleDateString()
+ };
+
+ products.unshift(product);
+ if(!save("olm_products",products))return;
+
+ $("productName").value="";
+ $("productDescription").value="";
+ $("productPrice").value="";
+ $("productImage").value="";
+ $("productContact").value="";
+
+ renderProducts();
+ showPage("market");
+ alert("Your product has been published!");
+}
+
+function renderProducts(){
+ const container=$("products");
+ container.replaceChildren();
+
+ if(products.length===0){
+  container.innerHTML='<div class="card muted">No products yet. Be the first to publish a listing!</div>';
+  return;
+ }
+
+ products.forEach(product=>{
+  const box=document.createElement("div");
+  box.className="card product";
+
+  const imageHTML=product.image?
+   '<img src="'+esc(product.image)+'" alt="Product image" onerror="this.style.display=\'none\'">':"";
+
+  const isSeller=isProductSeller(product);
+  const productComments=comments[product.id]||[];
+
+  box.innerHTML=`
+   ${imageHTML}
+   <h3>${esc(product.name)}</h3>
+   <div class="price">₱${Number(product.price).toLocaleString()}</div>
+   <p>${esc(product.description)}</p>
+   <p class="muted">Seller: ${esc(product.seller)}</p>
+   <p class="muted">Posted: ${esc(product.date||"")}</p>
+   <p class="muted">Contact: ${esc(product.app)} — ${esc(product.contact)}</p>
+   <div class="actions">
+    ${!isSeller&&currentUser?'<button class="purple" data-chat="'+esc(product.id)+'">Message Seller</button>':""}
+    ${!currentUser?'<button class="purple" data-login="1">Login to Contact</button>':""}
+    ${isSeller?'<button class="orange" data-sold="'+esc(product.id)+'">Mark as Sold</button>':""}
+   </div>
+   <hr>
+   <h3>Comments (${productComments.length})</h3>
+   <div class="commentList"></div>
+   <div class="commentForm"></div>
+  `;
+
+  const list=box.querySelector(".commentList");
+
+  if(productComments.length===0){
+   list.innerHTML='<p class="muted">No comments yet. Start the conversation!</p>';
+  }else{
+   productComments.forEach(comment=>{
+    const item=document.createElement("div");
+    item.className="comment";
+    const strong=document.createElement("strong");
+    strong.textContent=comment.user;
+    const text=document.createElement("p");
+    text.textContent=comment.text;
+    item.append(strong,text);
+    list.appendChild(item);
+   });
+  }
+
+  const form=box.querySelector(".commentForm");
+
+  if(currentUser){
+   const input=document.createElement("input");
+   input.placeholder="Write a comment...";
+   const send=document.createElement("button");
+   send.className="primary";
+   send.textContent="Post Comment";
+   send.onclick=()=>addComment(product.id,input.value);
+   form.append(input,send);
+  }else{
+   form.innerHTML='<p class="muted">Log in to write a comment.</p>';
+  }
+
+  container.appendChild(box);
+ });
+
+ container.querySelectorAll("[data-chat]").forEach(b=>{
+  b.onclick=()=>startChat(b.dataset.chat);
+ });
+ container.querySelectorAll("[data-sold]").forEach(b=>{
+  b.onclick=()=>askSold(b.dataset.sold);
+ });
+ container.querySelectorAll("[data-login]").forEach(b=>{
+  b.onclick=()=>showPage("account");
+ });
+}
+
+function addComment(id,text){
+ if(!currentUser)return alert("Please log in first.");
+ text=text.trim();
+ if(!text)return alert("Write a comment first.");
+
+ if(!comments[id])comments[id]=[];
+ comments[id].push({user:currentUser,text,date:Date.now()});
+ if(!save("olm_comments",comments))return;
+ renderProducts();
+}
+
+function chatKey(id,buyer,seller){
+ return [id,buyer,seller].map(encodeURIComponent).join("|");
+}
+
+function startChat(id){
+ if(!currentUser){
+  showPage("account");
+  return alert("Please log in first.");
+ }
+
+ const product=findProduct(id);
+ if(!product)return alert("This listing is no longer available.");
+ if(isProductSeller(product))return alert("You cannot message yourself.");
+
+ const key=chatKey(product.id,currentUser,product.seller);
+
+ if(!chats[key]){
+  chats[key]={
+   productId:product.id,
+   productName:product.name,
+   buyer:currentUser,
+   seller:product.seller,
+   messages:[]
+  };
+  if(!save("olm_product_chats",chats))return;
+ }
+
+ showPage("chats");
+ openChat(key);
+}
+
+function openChat(key){
+ const c=chats[key];
+ if(!c)return;
+ activeChat=key;
+ const other=c.buyer===currentUser?c.seller:c.buyer;
+ $("chatTitle").textContent=c.productName+" — "+other;
+ $("chatWindow").classList.remove("hidden");
+ renderMessages();
+}
+
+function renderChatList(){
+ const list=$("chatList");
+ list.replaceChildren();
+
+ if(!currentUser){
+  list.textContent="Log in to view your conversations.";
+  return;
+ }
+
+ const entries=Object.entries(chats).filter(([key,c])=>
+  c.buyer===currentUser||c.seller===currentUser
+ );
+
+ if(entries.length===0){
+  list.textContent="No conversations yet. Message a seller from a product listing.";
+  return;
+ }
+
+ entries.forEach(([key,c])=>{
+  const other=c.buyer===currentUser?c.seller:c.buyer;
+  const button=document.createElement("button");
+  button.textContent=c.productName+" — "+other;
+  button.style.display="block";
+  button.style.width="100%";
+  button.style.margin="8px 0";
+  button.onclick=()=>openChat(key);
+  list.appendChild(button);
+ });
+}
+
+function renderMessages(){
+ const box=$("messages");
+ box.replaceChildren();
+ const c=chats[activeChat];
+ if(!c)return;
+
+ c.messages.forEach(m=>{
+  const bubble=document.createElement("div");
+  bubble.className="message"+(m.user===currentUser?" mine":"");
+  const sender=document.createElement("strong");
+  sender.textContent=m.user;
+  const content=document.createElement("p");
+  content.textContent=m.text;
+  bubble.append(sender,content);
+  box.appendChild(bubble);
+ });
+ box.scrollTop=box.scrollHeight;
+}
+
+function sendMessage(){
+ if(!currentUser)return alert("Please log in first.");
+ if(!activeChat||!chats[activeChat])return alert("Open a conversation first.");
+
+ const text=$("messageInput").value.trim();
+ if(!text)return;
+
+ chats[activeChat].messages.push({
+  user:currentUser,text,date:Date.now()
+ });
+
+ if(!save("olm_product_chats",chats))return;
+ $("messageInput").value="";
+ renderMessages();
+ renderChatList();
+}
+
+function closeChat(){
+ activeChat="";
+ $("chatWindow").classList.add("hidden");
+}
+
+/* FIXED: FIND PRODUCT USING STRING ID */
+function askSold(id){
+ const product=findProduct(id);
+
+ if(!product||!isProductSeller(product)){
+  return alert("Only the seller can mark this listing as sold.");
+ }
+
+ pendingSoldId=product.id;
+ $("soldModal").classList.remove("hidden");
+}
+
+function cancelSold(){
+ pendingSoldId="";
+ $("soldModal").classList.add("hidden");
+}
+
+function confirmSold(){
+ const product=findProduct(pendingSoldId);
+
+ if(!product||!isProductSeller(product)){
+  cancelSold();
+  return alert("You are not allowed to remove this listing.");
+ }
+
+ products=products.filter(p=>String(p.id)!==String(pendingSoldId));
+ delete comments[pendingSoldId];
+ delete comments[product.id];
+
+ if(!save("olm_products",products))return;
+ if(!save("olm_comments",comments))return;
+
+ pendingSoldId="";
+ $("soldModal").classList.add("hidden");
+ renderProducts();
+ alert("Product listing and its comments have been deleted. Chat history is kept.");
+}
+
+$("messageInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){
+  e.preventDefault();
+  sendMessage();
+ }
+});
+
+$("soldModal").addEventListener("click",e=>{
+ if(e.target===$("soldModal"))cancelSold();
+});
+
+updateAccount();
+renderProducts();
+renderChatList();
+</script>
+</body>
+</html>
